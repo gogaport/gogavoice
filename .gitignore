@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+cookies.txt
+.pytest_cache/
+.DS_Store
+data/
+*.wav
+*.mp3
+*.ogg
+*.opus
+*.mp4
+*.webm

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>gogaVoice — Расшифровка аудио, голосовых и видео в текст</title>
+  <meta name="description" content="Быстрая, приватная расшифровка аудио, голосовых сообщений Telegram и видео с YouTube, Shorts, TikTok и Reels в текст с таймкодами и экспортом в TXT, SRT, VTT и Markdown." />
+  <meta name="theme-color" content="#0d1015" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a href="/" class="brand" id="brandLink" aria-label="gogaVoice">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="2"/>
+            <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 18v3M9 21h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M2.5 9v4M21.5 9v4" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">gogaVoice</span>
+      </a>
+
+      <div class="topbar-controls">
+        <div class="lang-switch" role="group" aria-label="Interface language">
+          <button type="button" class="chip-btn active" id="uiLangRu" data-ui-lang="ru">RU</button>
+          <button type="button" class="chip-btn" id="uiLangEn" data-ui-lang="en">EN</button>
+        </div>
+        <button type="button" class="icon-btn theme-btn" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">
+          <svg class="icon-sun hidden" width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="hero">
+        <h1 data-i18n="hero_title">Аудио, голосовые и видео — в точный текст</h1>
+        <p class="subtitle" data-i18n="hero_subtitle">
+          Приватная расшифровка на Whisper без рекламы и подписок. Поддержка Telegram-голосовых, YouTube, Reels, TikTok и записи с микрофона.
+        </p>
+      </section>
+
+      <!-- Input Panel -->
+      <section class="panel" id="inputPanel" aria-label="Источник аудио">
+        <div class="mode-switch" role="tablist" aria-label="Способ ввода">
+          <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-tab="file" id="tabFile">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span data-i18n="tab_file">Файл</span>
+          </button>
+          <button type="button" class="mode-tab" role="tab" aria-selected="false" data-tab="url" id="tabUrl">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span data-i18n="tab_url">Ссылка</span>
+          </button>
+          <button type="button" class="mode-tab" role="tab" aria-selected="false" data-tab="mic" id="tabMic">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="9" y="2" width="6" height="12" rx="3" stroke="currentColor" stroke-width="2"/>
+              <path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span data-i18n="tab_mic">Микрофон</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: File Upload -->
+        <div class="tab-pane" id="paneFile">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Выберите или перетащите файл">
+            <input
+              type="file"
+              id="fileInput"
+              class="sr-only"
+              accept=".mp3,.wav,.m4a,.ogg,.opus,.flac,.aac,.webm,.mp4,.mkv,.mov,.amr,.3gp,audio/*,video/*"
+            />
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                <path d="M12 16V4m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="dropzone-title" data-i18n="drop_title">Перетащите файл сюда или нажмите для выбора</div>
+            <div class="dropzone-hint" id="dropzoneHint" data-i18n="drop_hint">
+              MP3, WAV, M4A, Telegram-голосовые (.ogg / .opus), MP4, MOV, WebM · до 200 МБ
+            </div>
+          </div>
+
+          <div class="selected-file hidden" id="selectedFileChip">
+            <div class="selected-file-info">
+              <span class="file-badge" id="selectedFileExt">MP3</span>
+              <div class="selected-file-text">
+                <div class="selected-file-name" id="selectedFileName">voice.ogg</div>
+                <div class="selected-file-meta" id="selectedFileSize">1.4 MB</div>
+              </div>
+            </div>
+            <button type="button" class="icon-btn" id="clearFileBtn" title="Убрать файл" aria-label="Убрать файл">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 2: URL -->
+        <div class="tab-pane hidden" id="paneUrl">
+          <div class="url-input-wrap">
+            <input
+              type="url"
+              id="urlInput"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="https://youtube.com/watch?v=... или ссылка на Shorts, Reels, TikTok, подкаст"
+              data-i18n-placeholder="url_placeholder"
+              aria-label="Ссылка на видео или аудио"
+            />
+            <span class="detected-badge hidden" id="platformBadge"></span>
+            <button type="button" class="icon-btn" id="pasteUrlBtn" title="Вставить из буфера" aria-label="Вставить из буфера">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+            </button>
+          </div>
+          <div class="service-list" aria-label="Поддерживаемые платформы">
+            <span>YouTube</span>
+            <span>Shorts</span>
+            <span>Instagram Reels</span>
+            <span>TikTok</span>
+            <span>X / Twitter</span>
+            <span>Twitch</span>
+            <span>Reddit</span>
+            <span data-i18n="direct_links">Прямые ссылки</span>
+          </div>
+        </div>
+
+        <!-- Tab 3: Microphone -->
+        <div class="tab-pane hidden" id="paneMic">
+          <div class="mic-card">
+            <canvas id="micVisualizer" class="mic-canvas" width="640" height="84" aria-hidden="true"></canvas>
+            <div class="mic-footer">
+              <div class="mic-status">
+                <span class="rec-dot" id="recDot"></span>
+                <span class="mic-timer" id="micTimer">00:00</span>
+                <span class="mic-state-label" id="micStateLabel" data-i18n="mic_ready">Нажмите, чтобы начать запись</span>
+              </div>
+              <div class="mic-actions">
+                <button type="button" class="btn-secondary hidden" id="micDiscardBtn" data-i18n="mic_discard">Сбросить</button>
+                <button type="button" class="btn-rec" id="micToggleBtn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/>
+                    <path d="M5 10a7 7 0 0 0 14 0M12 17v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  <span id="micBtnLabel" data-i18n="mic_start">Записать</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Options Bar -->
+        <div class="options-bar">
+          <label class="option-group">
+            <span class="option-label" data-i18n="opt_language">Язык</span>
+            <select id="languageSelect" class="select-input" aria-label="Язык речи">
+              <option value="auto">Автоопределение</option>
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+              <option value="uk">Українська</option>
+              <option value="es">Español</option>
+              <option value="de">Deutsch</option>
+              <option value="fr">Français</option>
+              <option value="it">Italiano</option>
+              <option value="pt">Português</option>
+              <option value="pl">Polski</option>
+              <option value="tr">Türkçe</option>
+              <option value="zh">中文</option>
+              <option value="ja">日本語</option>
+              <option value="ko">한국어</option>
+            </select>
+          </label>
+
+          <div class="option-group">
+            <span class="option-label" data-i18n="opt_quality">Качество</span>
+            <div class="segmented" role="group" aria-label="Режим качества">
+              <button type="button" class="seg-btn active" data-quality="fast" id="qualFast" data-i18n="qual_fast">Быстро</button>
+              <button type="button" class="seg-btn" data-quality="accurate" id="qualAccurate" data-i18n="qual_accurate">Точно</button>
+            </div>
+          </div>
+
+          <label class="option-group option-toggle">
+            <span class="option-label" data-i18n="opt_vad">Фильтр тишины</span>
+            <span class="switch">
+              <input type="checkbox" id="vadCheckbox" checked />
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="submit-row">
+          <button type="button" class="btn-primary" id="startBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="btn-label" data-i18n="btn_transcribe">Расшифровать</span>
+          </button>
+        </div>
+
+        <div class="alert-error hidden" id="errorBanner" role="alert"></div>
+      </section>
+
+      <!-- Live Progress Panel -->
+      <section class="panel progress-panel hidden" id="progressPanel" aria-live="polite">
+        <div class="progress-head">
+          <div class="progress-title-wrap">
+            <span class="pulse-dot" id="progressDot"></span>
+            <div>
+              <div class="progress-title" id="progressTitle">Обработка...</div>
+              <div class="progress-sub" id="progressSub">Подготовка задачи</div>
+            </div>
+          </div>
+          <div class="progress-right">
+            <span class="progress-pct" id="progressPct">0%</span>
+            <button type="button" class="btn-ghost-danger" id="cancelJobBtn" data-i18n="btn_cancel">Отмена</button>
+          </div>
+        </div>
+
+        <div class="stage-steps" id="stageSteps">
+          <div class="stage-step" data-stage="downloading">
+            <span class="stage-num">1</span>
+            <span data-i18n="stage_download">Загрузка</span>
+          </div>
+          <div class="stage-line"></div>
+          <div class="stage-step" data-stage="preparing">
+            <span class="stage-num">2</span>
+            <span data-i18n="stage_prepare">Подготовка аудио</span>
+          </div>
+          <div class="stage-line"></div>
+          <div class="stage-step" data-stage="transcribing">
+            <span class="stage-num">3</span>
+            <span data-i18n="stage_transcribe">Распознавание</span>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <!-- Rich Transcript Workspace -->
+      <section class="panel transcript-panel hidden" id="transcriptPanel" aria-label="Результат расшифровки">
+        <div class="transcript-head">
+          <div class="transcript-meta">
+            <h2 class="transcript-title" id="transcriptTitle">Расшифровка</h2>
+            <div class="meta-badges" id="metaBadges">
+              <span class="meta-badge hidden" id="badgeLang"></span>
+              <span class="meta-badge hidden" id="badgeDuration"></span>
+              <span class="meta-badge" id="badgeWords">0 слов</span>
+              <span class="meta-badge badge-live hidden" id="badgeLive" data-i18n="badge_live">В эфире</span>
+            </div>
+          </div>
+          <div class="transcript-head-actions">
+            <button type="button" class="btn-secondary btn-sm" id="newJobBtn" data-i18n="btn_new">Новая</button>
+            <button type="button" class="btn-ghost-danger btn-sm" id="deleteJobBtn" title="Удалить аудио и расшифровку с сервера" data-i18n="btn_delete">Удалить</button>
+          </div>
+        </div>
+
+        <!-- Synchronized Audio Player -->
+        <div class="audio-player hidden" id="audioPlayer">
+          <audio id="audioElement" preload="metadata"></audio>
+          <button type="button" class="play-btn" id="playPauseBtn" aria-label="Воспроизвести / Пауза">
+            <svg class="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 5v14l12-7z"/>
+            </svg>
+            <svg class="icon-pause hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="5" width="4" height="14" rx="1"/>
+              <rect x="14" y="5" width="4" height="14" rx="1"/>
+            </svg>
+          </button>
+          <span class="player-time" id="playerCurrent">00:00</span>
+          <input type="range" class="player-seek" id="playerSeek" min="0" max="100" step="0.1" value="0" aria-label="Перемотка аудио" />
+          <span class="player-time" id="playerDuration">00:00</span>
+          <button type="button" class="speed-btn" id="speedBtn" title="Скорость воспроизведения">1×</button>
+        </div>
+
+        <!-- Search + Copy + Export Toolbar -->
+        <div class="transcript-toolbar">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+              <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Поиск по тексту..."
+              data-i18n-placeholder="search_placeholder"
+              autocomplete="off"
+              aria-label="Поиск по расшифровке"
+            />
+            <span class="search-count hidden" id="searchCount">0 / 0</span>
+            <button type="button" class="search-nav hidden" id="searchPrev" aria-label="Предыдущее совпадение">↑</button>
+            <button type="button" class="search-nav hidden" id="searchNext" aria-label="Следующее совпадение">↓</button>
+            <button type="button" class="search-nav hidden" id="searchClear" aria-label="Очистить поиск">×</button>
+          </div>
+
+          <div class="export-bar">
+            <div class="copy-group">
+              <button type="button" class="btn-secondary btn-sm" id="copyPlainBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span data-i18n="btn_copy">Копировать</span>
+              </button>
+              <button type="button" class="btn-secondary btn-sm" id="copyTsBtn" title="Копировать с таймкодами" data-i18n="btn_copy_ts">[00:00]</button>
+            </div>
+            <div class="export-group" id="exportGroup">
+              <button type="button" class="export-btn" data-export="txt">.txt</button>
+              <button type="button" class="export-btn" data-export="srt">.srt</button>
+              <button type="button" class="export-btn" data-export="vtt">.vtt</button>
+              <button type="button" class="export-btn" data-export="md">.md</button>
+              <button type="button" class="export-btn" data-export="json">.json</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="edit-hint" data-i18n="edit_hint">
+          Нажмите на таймкод, чтобы перейти к моменту в аудио, или кликните по тексту для быстрого редактирования.
+        </div>
+
+        <div class="segments-list" id="segmentsList" role="list"></div>
+        <div class="segments-empty hidden" id="segmentsEmpty" data-i18n="segments_empty">
+          Речь не обнаружена. Попробуйте отключить фильтр тишины (VAD).
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span data-i18n="footer_privacy">Приватно · файлы автоматически удаляются после обработки</span>
+      <span class="footer-dot" aria-hidden="true">·</span>
+      <a href="https://gogaportwine.online" target="_blank" rel="noopener noreferrer">gogaportwine.online</a>
+    </footer>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

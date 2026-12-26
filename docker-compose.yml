@@ -1,0 +1,15 @@
+services:
+  gogavoice:
+    build: .
+    container_name: gogavoice
+    ports:
+      - "${PORT:-8001}:8001"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - whisper_models:/data/models
+    restart: unless-stopped
+
+volumes:
+  whisper_models:
