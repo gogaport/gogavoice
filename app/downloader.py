@@ -380,20 +380,46 @@ def download_from_url(
     if cookies:
         ydl_opts["cookiefile"] = cookies
 
+    host = (urlparse(url).hostname or "").lower()
+    is_youtube = any(
+        host == dom or host.endswith(f".{dom}")
+        for dom in ("youtube.com", "youtu.be", "youtube-nocookie.com")
+    )
+
     title = "audio"
     downloaded_file: Path | None = None
 
-    try:
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+    def _run_extract(clients: list[str] | None) -> tuple[str, Path | None]:
+        opts = dict(ydl_opts)
+        if is_youtube and cookies and clients:
+            opts["extractor_args"] = {"youtube": {"player_client": clients}}
+        with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(url, download=True)
             if not info:
                 raise DownloadError("Не удалось получить данные по этой ссылке.", status_code=400)
             if "entries" in info and info["entries"]:
                 info = info["entries"][0]
-            title = str(info.get("title") or info.get("id") or "audio").strip()
+            extracted_title = str(info.get("title") or info.get("id") or "audio").strip()
             candidate = ydl.prepare_filename(info)
-            if candidate and Path(candidate).is_file():
-                downloaded_file = Path(candidate)
+            found = Path(candidate) if candidate and Path(candidate).is_file() else None
+            return extracted_title, found
+
+    def _is_yt_bot_error(msg: str) -> bool:
+        low = msg.lower()
+        return "sign in to confirm" in low or "not a bot" in low or "use --cookies" in low
+
+    try:
+        try:
+            title, downloaded_file = _run_extract(["tv_samsung"] if (is_youtube and cookies) else None)
+        except (_AbortDownload, DownloadError):
+            raise
+        except Exception:
+            if not (is_youtube and cookies):
+                raise
+            # Clean any partial files before retrying with fallback YouTube client
+            for leftover in work_dir.glob("source.*"):
+                leftover.unlink(missing_ok=True)
+            title, downloaded_file = _run_extract(["tv_downgraded", "web"])
     except _AbortDownload as exc:
         raise DownloadError(str(exc), status_code=400) from exc
     except DownloadError:
@@ -405,6 +431,13 @@ def download_from_url(
                 f"Размер файла превышает лимит ({settings.max_file_size_mb} МБ).",
                 status_code=413,
             ) from exc
+        if _is_yt_bot_error(msg):
+            hint = (
+                "YouTube запросил авторизацию с IP сервера. Проверьте файл cookies.txt."
+                if cookies
+                else "YouTube запросил авторизацию с IP сервера. Добавьте YT_COOKIES_FILE в .env."
+            )
+            raise DownloadError(hint, status_code=400) from exc
         raise DownloadError(f"Не удалось скачать аудио по ссылке: {msg[:240]}", status_code=400) from exc
     except Exception as exc:
         raise DownloadError(f"Ошибка скачивания по ссылке: {str(exc)[:240]}", status_code=400) from exc

@@ -15,7 +15,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.config import EXPORT_FORMATS, Settings, settings as default_settings
-from app.downloader import DownloadError, download_from_url, validate_upload_filename
+from app.downloader import (
+    DownloadError,
+    download_from_url,
+    resolve_yt_cookies_file,
+    validate_upload_filename,
+)
 from app.exporter import content_disposition_header, export_transcript, sanitize_filename
 from app.jobs import JobManager, validate_job_options
 from app.transcriber import WhisperTranscriber
@@ -152,6 +157,7 @@ def create_app(
             "service": "gogavoice",
             "model": cfg.whisper_model,
             "active_jobs": manager.active_job_count,
+            "yt_cookies": bool(resolve_yt_cookies_file(cfg)),
         }
 
     @application.get("/api/config")
