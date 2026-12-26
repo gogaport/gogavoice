@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import os
 import threading
+import wave
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+import numpy as np
 
 from app.config import QUALITY_BEAM_SIZES, SUPPORTED_LANGUAGE_CODES, Settings
 
@@ -59,6 +62,23 @@ def _default_model_factory(
         cpu_threads=cpu_threads,
         download_root=download_root,
     )
+
+
+def _load_audio_input(audio_path: Path) -> np.ndarray | str:
+    """Load 16kHz mono PCM16 WAV directly to float32 ndarray to avoid PyAV decode issues."""
+    try:
+        if audio_path.is_file() and audio_path.suffix.lower() == ".wav":
+            with wave.open(str(audio_path), "rb") as wf:
+                if (
+                    wf.getnchannels() == 1
+                    and wf.getsampwidth() == 2
+                    and wf.getframerate() == 16000
+                ):
+                    raw = wf.readframes(wf.getnframes())
+                    return np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    except Exception:
+        pass
+    return str(audio_path)
 
 
 class WhisperTranscriber:
@@ -137,7 +157,8 @@ class WhisperTranscriber:
         if vad_filter:
             transcribe_kwargs["vad_parameters"] = {"min_silence_duration_ms": 500}
 
-        segments_iter, info = model.transcribe(str(audio_path), **transcribe_kwargs)
+        audio_input = _load_audio_input(audio_path)
+        segments_iter, info = model.transcribe(audio_input, **transcribe_kwargs)
 
         detected_lang = str(getattr(info, "language", "") or (lang_arg or "unknown"))
         lang_prob = float(getattr(info, "language_probability", 0.0) or 0.0)
